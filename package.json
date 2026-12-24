@@ -1,0 +1,34 @@
+{
+  "name": "cortico-world-step4-advisory",
+  "version": "0.2.0-beta.3",
+  "type": "module",
+  "author": "Coopanion Self Evolution",
+  "description": "Read-only Step 4 advisory World for Cortico 0.3.0 (unified step4_advise tool: brief/route/measure).",
+  "license": "MIT",
+  "keywords": [
+    "cortico-world",
+    "cortico",
+    "advisory",
+    "read-only"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "./src/index.mjs",
+  "exports": "./src/index.mjs",
+  "cortico": {
+    "kind": "world",
+    "api": 6,
+    "displayName": "Step 4 Advisory",
+    "tags": [],
+    "describe": "describe.json"
+  },
+  "files": [
+    "src",
+    "describe.json",
+    "README.md",
+    "CHANGELOG.md",
+    "TEST_CHECKLIST.md",
+    "LICENSE"
+  ]
+}

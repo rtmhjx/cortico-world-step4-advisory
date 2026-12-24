@@ -1,0 +1,184 @@
+{
+  "tools": [
+    {
+      "name": "step4_advise",
+      "description": "Step 4 read-only advisory (brief/route/measure).",
+      "parameters": {
+        "$defs": {
+          "n": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "op"
+        ],
+        "properties": {
+          "op": {
+            "type": "string",
+            "enum": [
+              "brief",
+              "route",
+              "measure"
+            ]
+          },
+          "stats": {
+            "type": "object",
+            "properties": {
+              "summary": {
+                "type": "object",
+                "properties": {
+                  "totalCalls": {
+                    "$ref": "#/$defs/n"
+                  },
+                  "realFailedCalls": {
+                    "$ref": "#/$defs/n"
+                  }
+                }
+              },
+              "repairLoop": {
+                "type": "object",
+                "properties": {
+                  "callsInLoops": {
+                    "$ref": "#/$defs/n"
+                  }
+                }
+              },
+              "waste": {
+                "type": "object",
+                "properties": {
+                  "duplicateCalls": {
+                    "$ref": "#/$defs/n"
+                  },
+                  "emptyTail0bCount": {
+                    "$ref": "#/$defs/n"
+                  }
+                }
+              }
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tool": {
+                  "type": "string"
+                },
+                "receipt": {
+                  "type": "string"
+                },
+                "ok": {
+                  "type": "boolean"
+                },
+                "failed": {
+                  "type": "boolean"
+                },
+                "cancelled": {
+                  "type": "boolean"
+                },
+                "empty": {
+                  "type": "boolean"
+                },
+                "running": {
+                  "type": "boolean"
+                },
+                "duplicate": {
+                  "type": "boolean"
+                },
+                "sameVersion": {
+                  "type": "boolean"
+                },
+                "error": {
+                  "type": "string",
+                  "enum": [
+                    "probe",
+                    "precheck",
+                    "syntax",
+                    "dependency",
+                    "cwd",
+                    "timeout",
+                    "python",
+                    "hard-error",
+                    "other"
+                  ]
+                }
+              }
+            }
+          },
+          "metrics": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "taskId": {
+                "type": "string"
+              },
+              "digest": {
+                "type": "string"
+              },
+              "topic": {
+                "type": "string"
+              },
+              "baseCalls": {
+                "$ref": "#/$defs/n"
+              },
+              "baseHits": {
+                "$ref": "#/$defs/n"
+              },
+              "baseFailures": {
+                "$ref": "#/$defs/n"
+              },
+              "calls": {
+                "$ref": "#/$defs/n"
+              },
+              "hours": {
+                "$ref": "#/$defs/n"
+              },
+              "hits": {
+                "$ref": "#/$defs/n"
+              },
+              "failures": {
+                "$ref": "#/$defs/n"
+              },
+              "minCalls": {
+                "$ref": "#/$defs/n"
+              },
+              "minHours": {
+                "$ref": "#/$defs/n"
+              },
+              "minFloor": {
+                "$ref": "#/$defs/n"
+              }
+            }
+          }
+        }
+      },
+      "tags": [
+        "read"
+      ],
+      "summary": {
+        "zh": "只读 Step 4：brief/route/measure。",
+        "en": "Read-only Step 4: brief/route/measure."
+      }
+    }
+  ],
+  "events": [
+    {
+      "type": "step4.started",
+      "description": {
+        "zh": "Step 4 只读建议 World 已挂载（单一 step4_advise 合口，含脱敏与样本下限守卫）。",
+        "en": "Step 4 read-only advisory World mounted (unified step4_advise with redaction and floor guards)."
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "key": "worlds.step4.envPrompt",
+      "title": "Step 4 · Advisory",
+      "role": "envPrompt",
+      "content": "Step 4 read-only advisory (`blocking: false`; never edits files or config).\nUse `step4_advise` with `op`: `brief` (`stats`, no raw echo), `route` (`events`, fixed `error` enum), or `measure` (`metrics`, human-gated, check `lowVolume`).\n"
+    }
+  ]
+}
