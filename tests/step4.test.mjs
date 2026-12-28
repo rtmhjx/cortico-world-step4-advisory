@@ -188,3 +188,23 @@ test('P1-1..P1-5 via step4_advise unified handler and direct ESM exports', async
     calls: 5, hours: 24, hits: 0, failures: 0,
   }).decision, 'insufficient_sample');
 });
+
+test('measure requires confirmation for withdrawal below the sample threshold', async () => {
+  const tool = new Step4World().tools().find(t => t.name === 'step4_advise');
+  const metrics = {
+    taskId: 'review', digest: 'fixture', topic: 'repair', baseCalls: 100, baseHits: 20,
+    baseFailures: 0, hours: 25, failures: 0,
+  };
+  for (const [calls, hits, phase, needsReview] of [
+    [29, 10, 'observe', false],
+    [30, 10, 'withdraw', true],
+    [100, 25, 'withdraw', true],
+    [999, 250, 'withdraw', true],
+    [1000, 250, 'withdraw', false],
+    [1000, 100, 'request-review', true],
+  ]) {
+    const result = JSON.parse(await tool.handler({ op: 'measure', metrics: { ...metrics, calls, hits } }));
+    assert.equal(result.phase, phase);
+    assert.equal(result.requiresHumanReview, needsReview);
+  }
+});

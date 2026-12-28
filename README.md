@@ -34,7 +34,7 @@ corepack pnpm check:extension ./extensions/node_modules/cortico-world-step4-advi
 
 - `op: "brief"` + `stats` (`{ summary, repairLoop, waste }`): returns top improvement brief or `null` on empty window; never echoes raw receipts.
 - `op: "route"` + `events`: receipt-aware routing hint (`advisoryOnly: true, blocking: false`); `error` maps strictly into the 9-value `CATEGORY_CODES` enum, signal/partial-step failure headers override `ok: true`, and explicit non-`workspace_run` success avoids false `stop-and-diagnose`.
-- `op: "measure"` + `metrics`: candidate vs baseline check (`observe`, `withdraw`, or human-gated `request-review`); enforces `minFloor` (default `30`), raise-only threshold overrides, and `lowVolume: true` when `calls < minCalls`.
+- `op: "measure"` + `metrics`: candidate vs baseline check (`observe`, `withdraw`, or human-gated `request-review`); enforces `minFloor` (default `30`), raise-only threshold overrides, and `lowVolume: true` when `calls < minCalls`. Both `request-review` and low-volume `withdraw` require human confirmation. An insufficient sample stays in `observe`.
 
 Direct ESM imports remain available for scripts: `buildBriefFromStats`, `routeAdvice`, `evaluateMeasure`, `classifyReceipt`, `isFailedReceipt`, `runExitCode`, `isNonNegNum`.
 

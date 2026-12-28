@@ -290,7 +290,7 @@ export function evaluateMeasure({
     topic: cleanTopic,
     phase,
     decision: insufficient ? 'insufficient_sample' : phase,
-    requiresHumanReview: phase === 'request-review',
+    requiresHumanReview: phase === 'request-review' || (lowVolume && phase === 'withdraw'),
     lowVolume,
     improved,
     safe,

@@ -23,6 +23,7 @@
     "tags": [],
     "describe": "describe.json"
   },
+  "scripts": { "test": "node --test tests/*.test.mjs" },
   "files": [
     "src",
     "describe.json",
