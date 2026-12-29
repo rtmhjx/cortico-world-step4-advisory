@@ -1,5 +1,9 @@
 # cortico-world-step4-advisory
 
+[许可范围](LICENSING.md) · [rtmhjx CLA](CLA.md) · [贡献流程](CONTRIBUTING.md)
+
+**cortico-world-step4-advisory 0.2.0-beta.4** · [AGPL-3.0-only](./LICENSE) 允许合规商用。权属完整的新增部分可[另签商业许可](./LICENSES/LicenseRef-rtmhjx-Commercial.txt)。0.2.0-beta.3 及更早已按 [MIT](./LICENSES/MIT.txt) 发布的内容保留原许可。
+
 Read-only Step 4 advisory World for Cortico `0.3.0` (`cortico.kind = "world"`, `cortico.api = 6`).
 Maintained by **Coopanion Self Evolution**.
 
@@ -11,7 +15,7 @@ Maintained by **Coopanion Self Evolution**.
 
 ```bash
 cd <Cortico>/extensions
-corepack pnpm add /abs/path/to/cortico-world-step4-advisory-0.2.0-beta.3.tgz
+corepack pnpm add /abs/path/to/cortico-world-step4-advisory-0.2.0-beta.4.tgz
 ```
 
 Default state is disabled (`enabled: false`). Enable in `deployments/<bot-name>/config.json` (or WebUI) and restart:
@@ -46,4 +50,4 @@ Direct ESM imports remain available for scripts: `buildBriefFromStats`, `routeAd
 
 ## License
 
-MIT License. Copyright (c) 2026 Coopanion Self Evolution. See `LICENSE`.
+Copyright (c) 2026 Coopanion Self Evolution. See the license notice above.
