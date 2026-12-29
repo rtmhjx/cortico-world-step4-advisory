@@ -1,10 +1,10 @@
 {
   "name": "cortico-world-step4-advisory",
-  "version": "0.2.0-beta.3",
+  "version": "0.2.0-beta.4",
   "type": "module",
   "author": "Coopanion Self Evolution",
   "description": "Read-only Step 4 advisory World for Cortico 0.3.0 (unified step4_advise tool: brief/route/measure).",
-  "license": "MIT",
+  "license": "(AGPL-3.0-only OR LicenseRef-rtmhjx-Commercial)",
   "keywords": [
     "cortico-world",
     "cortico",
@@ -30,6 +30,11 @@
     "README.md",
     "CHANGELOG.md",
     "TEST_CHECKLIST.md",
-    "LICENSE"
+    "LICENSE",
+    "LICENSES",
+    "LICENSING.md",
+    "CLA.md",
+    "CONTRIBUTING.md",
+    "licensing.json"
   ]
 }
