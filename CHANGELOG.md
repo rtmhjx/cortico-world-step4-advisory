@@ -3,6 +3,18 @@
 All notable changes to `cortico-world-step4-advisory` are documented in this file.
 Maintained by Coopanion Self Evolution.
 
+## 4.0.0
+
+- Step 4 retains the standalone API 6 World, one read-only tool, startup event and named ESM helpers. Startup records no longer wake a model.
+- Compare baseline and trial within the same stream, model and counting unit. Verify each declared build and mark missing provenance, overlap, estimates and unscoped legacy records explicitly. The reference uses 1,000 calls or 24 unrounded hours. Local floors and stricter host policies still apply.
+- Enable `requireScope` to keep legacy inputs in observation. Unknown metric fields, missing identifiers and mismatched operation payloads fail validation.
+- Rank candidate counters and distinguish pending, refused, failed and unconfirmed device results. Routing hints remain advisory.
+- Expand the schema for both sample identities and required counters. Validate generated metadata before packing and retain the notices for adapted Step 4/5 code.
+
+## 0.2.0-beta.4
+
+- Recorded the component licensing baseline and contribution terms.
+
 ## 0.2.0-beta.3
 
 - **Razor slim (3 → 1 tool)**: merged `step4_brief`, `step4_route`, and `step4_measure` into a single read-only tool `step4_advise` (`op: "brief" | "route" | "measure"`, 4 top-level parameters), keeping all pure JS exports (`buildBriefFromStats`, `routeAdvice`, `evaluateMeasure`, etc.) intact for direct ESM imports.

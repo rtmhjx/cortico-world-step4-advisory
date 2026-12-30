@@ -26,7 +26,7 @@ test('manifest, single step4_advise schema, and describe.json match STEP4.descri
   const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
   assert.equal(pkg.name, 'cortico-world-step4-advisory');
   assert.equal(pkg.type, 'module');
-  assert.equal(pkg.version, '0.2.0-beta.4');
+  assert.equal(pkg.version, '4.0.0');
   assert.equal(pkg.license, '(AGPL-3.0-only OR LicenseRef-rtmhjx-Commercial)');
   assert.equal(pkg.author, 'Coopanion Self Evolution');
   assert.equal(pkg.cortico.kind, 'world');
@@ -45,7 +45,8 @@ test('manifest, single step4_advise schema, and describe.json match STEP4.descri
   assert.ok(Buffer.byteLength(envPrompt, 'utf8') <= 320);
 
   const toolsCompactLen = JSON.stringify(desc.tools).length;
-  assert.ok(toolsCompactLen <= 1800, `tools compact JSON too large: ${toolsCompactLen}`);
+  // 4.0 declares the target and both measured scopes plus required counters.
+  assert.ok(toolsCompactLen <= 2800, `tools compact JSON too large: ${toolsCompactLen}`);
 
   const [adviseDecl] = STEP4_TOOL_DECLS;
   assert.equal(adviseDecl.parameters.additionalProperties, false);

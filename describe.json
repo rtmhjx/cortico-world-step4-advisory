@@ -2,12 +2,46 @@
   "tools": [
     {
       "name": "step4_advise",
-      "description": "Step 4 read-only advisory (brief/route/measure).",
+      "description": "Read-only. brief + stats, route + events, measure + metrics.",
       "parameters": {
         "$defs": {
           "n": {
             "type": "number",
             "minimum": 0
+          },
+          "s": {
+            "type": "object",
+            "properties": {
+              "stream": {
+                "type": "string"
+              },
+              "model": {
+                "type": "string"
+              },
+              "unit": {
+                "type": "string"
+              },
+              "build": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "stream",
+              "model",
+              "unit",
+              "build"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "supplied",
+              "trace",
+              "estimate",
+              "synthetic",
+              "model",
+              "unknown"
+            ]
           }
         },
         "type": "object",
@@ -26,6 +60,11 @@
           },
           "stats": {
             "type": "object",
+            "required": [
+              "summary",
+              "repairLoop",
+              "waste"
+            ],
             "properties": {
               "summary": {
                 "type": "object",
@@ -36,7 +75,11 @@
                   "realFailedCalls": {
                     "$ref": "#/$defs/n"
                   }
-                }
+                },
+                "required": [
+                  "totalCalls",
+                  "realFailedCalls"
+                ]
               },
               "repairLoop": {
                 "type": "object",
@@ -44,7 +87,10 @@
                   "callsInLoops": {
                     "$ref": "#/$defs/n"
                   }
-                }
+                },
+                "required": [
+                  "callsInLoops"
+                ]
               },
               "waste": {
                 "type": "object",
@@ -55,7 +101,14 @@
                   "emptyTail0bCount": {
                     "$ref": "#/$defs/n"
                   }
-                }
+                },
+                "required": [
+                  "duplicateCalls",
+                  "emptyTail0bCount"
+                ]
+              },
+              "source": {
+                "$ref": "#/$defs/source"
               }
             }
           },
@@ -68,6 +121,18 @@
                   "type": "string"
                 },
                 "receipt": {
+                  "type": [
+                    "string",
+                    "object"
+                  ]
+                },
+                "phase": {
+                  "type": "string"
+                },
+                "outcome": {
+                  "type": "string"
+                },
+                "state": {
                   "type": "string"
                 },
                 "ok": {
@@ -94,6 +159,8 @@
                 "error": {
                   "type": "string",
                   "enum": [
+                    "edit-mismatch",
+                    "arg-error",
                     "probe",
                     "precheck",
                     "syntax",
@@ -111,6 +178,18 @@
           "metrics": {
             "type": "object",
             "additionalProperties": false,
+            "required": [
+              "taskId",
+              "digest",
+              "topic",
+              "baseCalls",
+              "baseHits",
+              "baseFailures",
+              "calls",
+              "hits",
+              "failures",
+              "hours"
+            ],
             "properties": {
               "taskId": {
                 "type": "string"
@@ -150,6 +229,52 @@
               },
               "minFloor": {
                 "$ref": "#/$defs/n"
+              },
+              "source": {
+                "$ref": "#/$defs/source"
+              },
+              "overlap": {
+                "type": "boolean"
+              },
+              "policy": {
+                "type": "string",
+                "enum": [
+                  "either",
+                  "both"
+                ]
+              },
+              "scope": {
+                "type": "object",
+                "properties": {
+                  "stream": {
+                    "type": "string"
+                  },
+                  "model": {
+                    "type": "string"
+                  },
+                  "unit": {
+                    "type": "string"
+                  },
+                  "build": {
+                    "type": "string"
+                  },
+                  "baseBuild": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "stream",
+                  "model",
+                  "unit",
+                  "build",
+                  "baseBuild"
+                ]
+              },
+              "baseScope": {
+                "$ref": "#/$defs/s"
+              },
+              "sampleScope": {
+                "$ref": "#/$defs/s"
               }
             }
           }
@@ -159,8 +284,8 @@
         "read"
       ],
       "summary": {
-        "zh": "只读 Step 4：brief/route/measure。",
-        "en": "Read-only Step 4: brief/route/measure."
+        "zh": "只读统计、回执分类与同范围变更评估。",
+        "en": "Read-only Step 4 change review."
       }
     }
   ],
@@ -178,7 +303,7 @@
       "key": "worlds.step4.envPrompt",
       "title": "Step 4 · Advisory",
       "role": "envPrompt",
-      "content": "Step 4 read-only advisory (`blocking: false`; never edits files or config).\nUse `step4_advise` with `op`: `brief` (`stats`, no raw echo), `route` (`events`, fixed `error` enum), or `measure` (`metrics`, human-gated, check `lowVolume`).\n"
+      "content": "Step 4 read-only. Use step4_advise with brief (stats), route (events), or measure (metrics). For review supply trace counts, overlap=false and matching scope/baseScope/sampleScope. Check referenceWindow.comparable. Advice never applies changes.\n"
     }
   ]
 }
