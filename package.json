@@ -1,15 +1,17 @@
 {
   "name": "cortico-world-step4-advisory",
-  "version": "0.2.0-beta.4",
+  "version": "4.0.0",
   "type": "module",
   "author": "Coopanion Self Evolution",
-  "description": "Read-only Step 4 advisory World for Cortico 0.3.0 (unified step4_advise tool: brief/route/measure).",
+  "description": "Step 4 for Cortico API 6. One offline tool for signal summaries, receipt classification and scoped change review.",
   "license": "(AGPL-3.0-only OR LicenseRef-rtmhjx-Commercial)",
   "keywords": [
     "cortico-world",
     "cortico",
     "advisory",
-    "read-only"
+    "read-only",
+    "self-evolution",
+    "step4"
   ],
   "engines": {
     "node": ">=22"
@@ -23,9 +25,16 @@
     "tags": [],
     "describe": "describe.json"
   },
-  "scripts": { "test": "node --test tests/*.test.mjs" },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "describe": "node scripts/describe.mjs",
+    "describe:check": "node scripts/describe.mjs --check",
+    "prepack": "node scripts/describe.mjs --check",
+    "check:licensing": "node scripts/check-licensing.mjs --pack"
+  },
   "files": [
     "src",
+    "scripts/describe.mjs",
     "describe.json",
     "README.md",
     "CHANGELOG.md",
@@ -36,5 +45,13 @@
     "CLA.md",
     "CONTRIBUTING.md",
     "licensing.json"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rtmhjx/cortico-world-step4-advisory.git"
+  },
+  "homepage": "https://github.com/rtmhjx/cortico-world-step4-advisory#readme",
+  "bugs": {
+    "url": "https://github.com/rtmhjx/cortico-world-step4-advisory/issues"
+  }
 }

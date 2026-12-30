@@ -1,25 +1,26 @@
-# Internal Beta Test Checklist (`0.2.0-beta.3`)
+# Step 4 advisory verification · 4.0.0
 
-Transitional read-only supplement for `cortico-world-self-evolution` `3.5.x` (planned to merge back into main package). Covers signal summary (`brief`), anti-repeat routing (`route`), and metric evaluation (`measure`).
+Use an empty test deployment and synthetic examples. No credentials or network calls are needed for the offline tests.
 
-## Install & Default-Off
-- [ ] Node.js `>= 22`, `corepack pnpm` available, isolated Cortico `0.3.0` test instance only.
-- [ ] `cd <Cortico>/extensions && corepack pnpm add /abs/path/to/cortico-world-step4-advisory-0.2.0-beta.3.tgz`.
-- [ ] `corepack pnpm check:extension ./extensions/node_modules/cortico-world-step4-advisory` -> `Extension check passed.`
-- [ ] Before opt-in, `step4` stays disabled (`enabled: false`, `mounted=0`).
+## Source and package
 
-## Enable & Smoke Tests (`step4_advise`)
-- [ ] Enable `worlds.step4` (`enabled: true`) and restart; confirm `step4.started` emitted.
-- [ ] `op: "brief"`: empty `stats` returns `null`; positive counts pick top topic; invalid/negative counts throw `TypeError`.
-- [ ] `op: "route"`:
-  - `RUN exit=0` or 3x `workspace_read`/`workspace_search` with `ok: true` and error keywords -> `action: "continue"`, `streak: 0`, `category: null`.
-  - `RUN exit=SIGTERM` or `RUN steps 2/3 ok, 1 failed` with `ok: true` -> `action: "inspect-failure"`, `streak: 1`.
-  - Raw strings/objects/`constructor`/`__proto__` in `error` -> fixed 9-value `CATEGORY_CODES` enum, never echoed.
-- [ ] `op: "measure"`:
-  - `baseCalls: 0` or `calls < minFloor (30)` -> `phase: "observe"`, `decision: "insufficient_sample"`.
-  - Passing `minCalls: 0, minHours: 0, minFloor: 0` cannot lower deployment thresholds.
-  - `calls >= minFloor` and `calls < minCalls` sets `lowVolume: true`; human confirmation required on `request-review` and `withdraw`.
-- [ ] Missing/mismatched payload (e.g., `op: "brief"` without `stats`, unknown `op`) throws `TypeError`.
+```sh
+npm test
+npm run describe:check
+npm run check:licensing
+npm pack --offline
+```
 
-## Uninstall
-- [ ] Remove `worlds.step4`, restart, and run `cd <Cortico>/extensions && corepack pnpm remove cortico-world-step4-advisory`.
+- Confirm World API 6, version `4.0.0`, the `step4` ID, a single `step4_advise` declaration and the `worlds.step4.envPrompt` prompt.
+- Inspect the archive for the source, description, README, changelog, license texts, prior MIT notices and CLA. Exclude local records, secrets and machine settings.
+- In a new empty extension directory with a package manifest install the archive using `npm install --offline --ignore-scripts --save-exact /path/to/cortico-world-step4-advisory-4.0.0.tgz`. Verify that `import('cortico-world-step4-advisory')` resolves without a network connection.
+- From the API 6 host root run `corepack pnpm check:extension ./extensions/node_modules/cortico-world-step4-advisory`. The entry, construction and description must agree.
+
+## Host checks
+
+- On default configuration the World stays disabled. Enabling it records one internal startup event without waking the model.
+- Exercise the three JSON examples from [README](README.md). Expect `repair`, `pending` and `observe`, respectively.
+- A reviewable trace fixture should produce `request-review` only when both the reference and local conditions are satisfied. Changing a measured stream, build, source, model or unit prevents promotion.
+- 999 calls over 23.96 hours remain below the reference threshold. One thousand calls meet it, as does a full day with nonempty samples. A local floor of 30 still prevents a review at 29 calls. Test `policy: "both"` separately.
+- A malformed counter or invalid operation fails without returning input text. Check error redaction, signal exits, failed substeps, queued messages, rejected device operations and unconfirmed desktop actions.
+- Disable, restart and remove the test package. The process must leave existing deployment data untouched.

@@ -17,6 +17,8 @@ import {
   routeAdvice,
   runExitCode,
 } from './core.mjs';
+import { SOURCES } from './evidence.mjs';
+export { scoreEvidence, REFERENCE_WINDOW } from './core.mjs';
 
 const ENV_PROMPT_FILE = fileURLToPath(new URL('./ENV_PROMPT.md', import.meta.url));
 const ERROR_CODE_ENUM = Object.freeze([...CATEGORY_CODES]);
@@ -35,6 +37,12 @@ export function validateStep4Config(cfg = {}) {
   if (cfg.enabled !== undefined && typeof cfg.enabled !== 'boolean') {
     throw new TypeError('worlds.step4.enabled must be a boolean');
   }
+  if (cfg.requireScope !== undefined && typeof cfg.requireScope !== 'boolean') {
+    throw new TypeError('worlds.step4.requireScope must be a boolean');
+  }
+  if (cfg.policy !== undefined && !['either', 'both'].includes(cfg.policy)) {
+    throw new TypeError('worlds.step4.policy must be either or both');
+  }
   for (const key of ['minCalls', 'minHours', 'minFloor']) {
     if (cfg[key] !== undefined && !isNonNegNum(cfg[key])) {
       throw new TypeError(`worlds.step4.${key} must be a non-negative finite number`);
@@ -43,27 +51,31 @@ export function validateStep4Config(cfg = {}) {
 }
 
 function raiseThreshold(cfgVal, argVal) {
-  if (argVal === undefined || argVal === null) return cfgVal;
+  if (argVal === undefined) return cfgVal;
   if (!isNonNegNum(argVal)) return argVal;
   return Math.max(cfgVal, argVal);
 }
 
 const NON_NEG_REF = Object.freeze({ $ref: '#/$defs/n' });
 
+const record = (properties) => ({ type: 'object', properties, required: Object.keys(properties) });
+const scopeFields = { stream: { type: 'string' }, model: { type: 'string' }, unit: { type: 'string' }, build: { type: 'string' } };
+const scopeRef = { $ref: '#/$defs/s' };
+const source = { $ref: '#/$defs/source' };
 const TOOL_SUMMARIES = Object.freeze({
   step4_advise: {
-    zh: '只读 Step 4：brief/route/measure。',
-    en: 'Read-only Step 4: brief/route/measure.',
+    zh: '只读统计、回执分类与同范围变更评估。',
+    en: 'Read-only Step 4 change review.',
   },
 });
 
 export const STEP4_TOOL_DECLS = Object.freeze([
   {
     name: 'step4_advise',
-    description: 'Step 4 read-only advisory (brief/route/measure).',
+    description: 'Read-only. brief + stats, route + events, measure + metrics.',
     tags: ['read'],
     parameters: {
-      $defs: { n: { type: 'number', minimum: 0 } },
+      $defs: { n: { type: 'number', minimum: 0 }, s: record(scopeFields), source: { type: 'string', enum: SOURCES } },
       type: 'object',
       additionalProperties: false,
       required: ['op'],
@@ -71,27 +83,12 @@ export const STEP4_TOOL_DECLS = Object.freeze([
         op: { type: 'string', enum: ['brief', 'route', 'measure'] },
         stats: {
           type: 'object',
+          required: ['summary', 'repairLoop', 'waste'],
           properties: {
-            summary: {
-              type: 'object',
-              properties: {
-                totalCalls: NON_NEG_REF,
-                realFailedCalls: NON_NEG_REF,
-              },
-            },
-            repairLoop: {
-              type: 'object',
-              properties: {
-                callsInLoops: NON_NEG_REF,
-              },
-            },
-            waste: {
-              type: 'object',
-              properties: {
-                duplicateCalls: NON_NEG_REF,
-                emptyTail0bCount: NON_NEG_REF,
-              },
-            },
+            summary: record({ totalCalls: NON_NEG_REF, realFailedCalls: NON_NEG_REF }),
+            repairLoop: record({ callsInLoops: NON_NEG_REF }),
+            waste: record({ duplicateCalls: NON_NEG_REF, emptyTail0bCount: NON_NEG_REF }),
+            source,
           },
         },
         events: {
@@ -100,7 +97,10 @@ export const STEP4_TOOL_DECLS = Object.freeze([
             type: 'object',
             properties: {
               tool: { type: 'string' },
-              receipt: { type: 'string' },
+              receipt: { type: ['string', 'object'] },
+              phase: { type: 'string' },
+              outcome: { type: 'string' },
+              state: { type: 'string' },
               ok: { type: 'boolean' },
               failed: { type: 'boolean' },
               cancelled: { type: 'boolean' },
@@ -115,6 +115,7 @@ export const STEP4_TOOL_DECLS = Object.freeze([
         metrics: {
           type: 'object',
           additionalProperties: false,
+          required: ['taskId', 'digest', 'topic', 'baseCalls', 'baseHits', 'baseFailures', 'calls', 'hits', 'failures', 'hours'],
           properties: {
             taskId: { type: 'string' },
             digest: { type: 'string' },
@@ -129,6 +130,12 @@ export const STEP4_TOOL_DECLS = Object.freeze([
             minCalls: NON_NEG_REF,
             minHours: NON_NEG_REF,
             minFloor: NON_NEG_REF,
+            source,
+            overlap: { type: 'boolean' },
+            policy: { type: 'string', enum: ['either', 'both'] },
+            scope: record({ ...scopeFields, baseBuild: { type: 'string' } }),
+            baseScope: scopeRef,
+            sampleScope: scopeRef,
           },
         },
       },
@@ -141,6 +148,11 @@ function dispatchAdvise(rawArgs, cfg) {
     throw new TypeError('arguments must be an object with op: brief | route | measure');
   }
   const { op, stats, events, metrics } = rawArgs;
+  const payload = op === 'brief' ? 'stats' : op === 'route' ? 'events' : op === 'measure' ? 'metrics' : null;
+  if (!payload) throw new TypeError('unsupported op (expected brief | route | measure)');
+  if (Object.keys(rawArgs).some(key => key !== 'op' && key !== payload)) {
+    throw new TypeError('provide only the payload matching op');
+  }
   if (op === 'brief') {
     if (stats === undefined) {
       throw new TypeError('op="brief" requires stats object');
@@ -158,14 +170,21 @@ function dispatchAdvise(rawArgs, cfg) {
       throw new TypeError('op="measure" requires metrics object');
     }
     validateStep4Config(cfg);
+    const fields = STEP4_TOOL_DECLS[0].parameters.properties.metrics.properties;
+    if (Object.keys(metrics).some(key => !Object.hasOwn(fields, key))) {
+      throw new TypeError('unsupported metrics field');
+    }
+    if (metrics.policy !== undefined && !['either', 'both'].includes(metrics.policy)) {
+      throw new TypeError('invalid observation policy');
+    }
     return evaluateMeasure({
       ...metrics,
+      policy: cfg.policy === 'both' ? 'both' : metrics.policy,
       minCalls: raiseThreshold(cfg.minCalls, metrics.minCalls),
       minHours: raiseThreshold(cfg.minHours, metrics.minHours),
       minFloor: raiseThreshold(cfg.minFloor, metrics.minFloor),
-    });
+    }, { requireScope: cfg.requireScope });
   }
-  throw new TypeError(`unsupported op: ${String(op)} (expected brief | route | measure)`);
 }
 
 export class Step4World {
@@ -214,7 +233,7 @@ export class Step4World {
         origin: 'internal',
         senderKey: this.id,
         text: 'Step 4 advisory World mounted (read-only, step4_advise).',
-      });
+      }, { deliver: false });
     }
   }
 
