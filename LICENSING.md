@@ -17,6 +17,10 @@
 - **保留原权利**。已经取得的 MIT 授权继续有效，原有代码即使被复制到新版本也保留声明。各包的 `LICENSES/MIT.txt` 保存原文。第三方、混合来源和未获商业再授权的部分按其自身条款处理。商标、模型、素材、用户数据和第三方服务须分别获得所需权利。
 - **签约前复核**。核对权利主体、版本和每个交付文件的来源，确认自有权利、[贡献者许可](CLA.md)或其他明确书面授权。合同附件逐项列明可授权的路径、提交或摘要、用途和排除项。对缺少凭据的部分不作授权承诺。使用者无须签署 CLA。
 
+## 共享复核模块
+
+`src/core.mjs`、`src/evidence.mjs`、`src/review.mjs` 和 `src/review.d.mts` 也随 `cortico-self-evo` 分发。涉及的 Tina Step 4/5 材料保留其[原 MIT 声明](LICENSES/step45/MIT.txt)和[组件授权范围](LICENSES/step45/LicenseRef-rtmhjx-Commercial.txt)。接收包中的对应声明位于 `LICENSES/step4/` 及其 `step45/` 子目录。
+
 ## 维护
 
 在仓库根目录运行 `node scripts/check-licensing.mjs --pack` 核对元数据、旧版声明和各组件 npm 包内的许可文件。该检查只验证分发内容，权属及合同由维护者另行确认。

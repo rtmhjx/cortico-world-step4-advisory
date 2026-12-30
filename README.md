@@ -1,6 +1,6 @@
 # cortico-world-step4-advisory
 
-**Step 4 · 4.0.0**　[许可范围](LICENSING.md) · [rtmhjx CLA](CLA.md) · [贡献流程](CONTRIBUTING.md) · [验证清单](TEST_CHECKLIST.md)
+**Step 4 · 4.1.0**　[许可范围](LICENSING.md) · [rtmhjx CLA](CLA.md) · [贡献流程](CONTRIBUTING.md) · [验证清单](TEST_CHECKLIST.md)
 
 Read-only change review for Cortico World API 6. One `step4_advise` tool can rank recurring costs, interpret receipts and compare a trial with its baseline. The World defaults to off and has no runtime dependencies. It reads only the supplied values. It never launches a task, accesses user memory, collects local logs, approves a release or rolls it back.
 
@@ -11,11 +11,11 @@ Read-only change review for Cortico World API 6. One `step4_advise` tool can ran
 Use Node.js 22 or newer and a host supporting World API 6. The full Step 4 suite uses Node.js 24. In the host's extensions directory run one of the following commands.
 
 ```sh
-npm install --save-exact cortico-world-step4-advisory@4.0.0
+npm install --save-exact cortico-world-step4-advisory@4.1.0
 ```
 
 ```sh
-corepack pnpm add --save-exact ./cortico-world-step4-advisory-4.0.0.tgz
+corepack pnpm add --save-exact ./cortico-world-step4-advisory-4.1.0.tgz
 ```
 
 Merge the section below into the target deployment configuration and restart that deployment. Keep the old configuration and lockfile until the new version is verified.
@@ -36,6 +36,26 @@ Merge the section below into the target deployment configuration and restart tha
 ```
 
 The World records one internal `step4.started` event with delivery disabled. It adds a single read-only tool. The separate Step 4/5 and Step 5 Worlds are optional and expose different tool names.
+
+## Run the same review without a host
+
+```js
+import { reviewStep4 } from 'cortico-world-step4-advisory/review';
+
+const hint = reviewStep4({
+  op: 'route',
+  events: [{ tool: 'coodock_use', receipt: { state: 'claimed' } }],
+});
+console.log(hint.lastEventState); // pending
+```
+
+`reviewStep4(args, config = {})` returns the value synchronously. The World handler serializes that same value to JSON. For scoped comparisons call `reviewStep4({ op: 'measure', metrics }, { requireScope: true })`. The function accepts the World threshold settings shown above. The `enabled` flag only controls mounting. Invalid requests throw a `TypeError`.
+
+The same typed module ships in [cortico-self-evo](https://github.com/rtmhjx/tina-self-evolution/tree/main/packages/cortico-self-evo) as `cortico-self-evo/review`. Either import works independently without starting a host or opening a database. The two entry points accept only the three operations below.
+
+### Compatibility with the older Step 4/5 World
+
+Keep the optional `step45_brief`, `step45_route` and `step45_measure` tools for clients that expect their original descriptive output. When migrating, send the old measure fields inside `metrics`. The older tool can report `compared` before a reference window closes. Step 4 uses `observe`, `request-review` or `withdraw` and enforces host thresholds. Cancellation ends a Step 4 sequence, and a third matching failure suggests diagnosis. The older route tool continues through cancellations and reports streaks without this hint.
 
 ## Use one operation per call
 

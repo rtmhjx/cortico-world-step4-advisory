@@ -3,6 +3,12 @@
 All notable changes to `cortico-world-step4-advisory` are documented in this file.
 Maintained by Coopanion Self Evolution.
 
+## 4.1.0
+
+- The API 6 World and `cortico-self-evo/review` now share a synchronous, typed `reviewStep4` implementation. Use `cortico-world-step4-advisory/review` in an application without mounting a World.
+- Preserve the tool schema, scope checks, local floors and historical ESM helpers. The separate Step 4/5 World retains its descriptive output.
+- Register the `diagnostics` market tag and verify the bundled Step 4/5 notices when checking the package.
+
 ## 4.0.0
 
 - Step 4 retains the standalone API 6 World, one read-only tool, startup event and named ESM helpers. Startup records no longer wake a model.

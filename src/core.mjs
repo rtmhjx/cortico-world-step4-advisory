@@ -9,6 +9,33 @@ export { scoreEvidence, isFailedReceipt } from './evidence.mjs';
 export const DEFAULT_MIN_FLOOR = 30;
 export const REFERENCE_WINDOW = Object.freeze({ minCalls: 1000, minHours: 24, policy: 'either' });
 
+export const STEP4_DEFAULTS = Object.freeze({
+  enabled: false,
+  minCalls: 1000,
+  minHours: 24,
+  minFloor: DEFAULT_MIN_FLOOR,
+});
+
+export function validateStep4Config(cfg = {}) {
+  if (!cfg || typeof cfg !== 'object' || Array.isArray(cfg)) {
+    throw new TypeError('worlds.step4 config must be an object');
+  }
+  if (cfg.enabled !== undefined && typeof cfg.enabled !== 'boolean') {
+    throw new TypeError('worlds.step4.enabled must be a boolean');
+  }
+  if (cfg.requireScope !== undefined && typeof cfg.requireScope !== 'boolean') {
+    throw new TypeError('worlds.step4.requireScope must be a boolean');
+  }
+  if (cfg.policy !== undefined && !['either', 'both'].includes(cfg.policy)) {
+    throw new TypeError('worlds.step4.policy must be either or both');
+  }
+  for (const key of ['minCalls', 'minHours', 'minFloor']) {
+    if (cfg[key] !== undefined && !isNonNegNum(cfg[key])) {
+      throw new TypeError(`worlds.step4.${key} must be a non-negative finite number`);
+    }
+  }
+}
+
 export const BRIEF_TASKS = Object.freeze({
   repair: 'break repeated errors',
   duplicate: 'reuse unchanged reads',

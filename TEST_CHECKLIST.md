@@ -1,4 +1,4 @@
-# Step 4 advisory verification · 4.0.0
+# Step 4 advisory verification · 4.1.0
 
 Use an empty test deployment and synthetic examples. No credentials or network calls are needed for the offline tests.
 
@@ -11,9 +11,10 @@ npm run check:licensing
 npm pack --offline
 ```
 
-- Confirm World API 6, version `4.0.0`, the `step4` ID, a single `step4_advise` declaration and the `worlds.step4.envPrompt` prompt.
+- Confirm World API 6, version `4.1.0`, the `step4` ID, a single `step4_advise` declaration and the `worlds.step4.envPrompt` prompt.
 - Inspect the archive for the source, description, README, changelog, license texts, prior MIT notices and CLA. Exclude local records, secrets and machine settings.
-- In a new empty extension directory with a package manifest install the archive using `npm install --offline --ignore-scripts --save-exact /path/to/cortico-world-step4-advisory-4.0.0.tgz`. Verify that `import('cortico-world-step4-advisory')` resolves without a network connection.
+- In a new empty extension directory with a package manifest install the archive using `npm install --offline --ignore-scripts --save-exact /path/to/cortico-world-step4-advisory-4.1.0.tgz`. Verify that `import('cortico-world-step4-advisory')` resolves without a network connection.
+- Import `reviewStep4` from `cortico-world-step4-advisory/review` and compare all three operations with the JSON-decoded World results. The release check in the matching `cortico-self-evo` source directory runs `node scripts/sync-step4.mjs --check /path/to/cortico-world-step4-advisory` to compare code, declarations and notices.
 - From the API 6 host root run `corepack pnpm check:extension ./extensions/node_modules/cortico-world-step4-advisory`. The entry, construction and description must agree.
 
 ## Host checks

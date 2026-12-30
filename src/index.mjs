@@ -9,6 +9,8 @@ import {
   CATEGORY_CODES,
   DEFAULT_MIN_FLOOR,
   ROUTE_ADVICE,
+  STEP4_DEFAULTS,
+  validateStep4Config,
   buildBriefFromStats,
   classifyReceipt,
   evaluateMeasure,
@@ -17,44 +19,13 @@ import {
   routeAdvice,
   runExitCode,
 } from './core.mjs';
+import { reviewStep4 } from './review.mjs';
+export { reviewStep4 };
 import { SOURCES } from './evidence.mjs';
 export { scoreEvidence, REFERENCE_WINDOW } from './core.mjs';
 
 const ENV_PROMPT_FILE = fileURLToPath(new URL('./ENV_PROMPT.md', import.meta.url));
 const ERROR_CODE_ENUM = Object.freeze([...CATEGORY_CODES]);
-
-export const STEP4_DEFAULTS = Object.freeze({
-  enabled: false,
-  minCalls: 1000,
-  minHours: 24,
-  minFloor: DEFAULT_MIN_FLOOR,
-});
-
-export function validateStep4Config(cfg = {}) {
-  if (!cfg || typeof cfg !== 'object' || Array.isArray(cfg)) {
-    throw new TypeError('worlds.step4 config must be an object');
-  }
-  if (cfg.enabled !== undefined && typeof cfg.enabled !== 'boolean') {
-    throw new TypeError('worlds.step4.enabled must be a boolean');
-  }
-  if (cfg.requireScope !== undefined && typeof cfg.requireScope !== 'boolean') {
-    throw new TypeError('worlds.step4.requireScope must be a boolean');
-  }
-  if (cfg.policy !== undefined && !['either', 'both'].includes(cfg.policy)) {
-    throw new TypeError('worlds.step4.policy must be either or both');
-  }
-  for (const key of ['minCalls', 'minHours', 'minFloor']) {
-    if (cfg[key] !== undefined && !isNonNegNum(cfg[key])) {
-      throw new TypeError(`worlds.step4.${key} must be a non-negative finite number`);
-    }
-  }
-}
-
-function raiseThreshold(cfgVal, argVal) {
-  if (argVal === undefined) return cfgVal;
-  if (!isNonNegNum(argVal)) return argVal;
-  return Math.max(cfgVal, argVal);
-}
 
 const NON_NEG_REF = Object.freeze({ $ref: '#/$defs/n' });
 
@@ -143,50 +114,6 @@ export const STEP4_TOOL_DECLS = Object.freeze([
   },
 ]);
 
-function dispatchAdvise(rawArgs, cfg) {
-  if (!rawArgs || typeof rawArgs !== 'object' || Array.isArray(rawArgs)) {
-    throw new TypeError('arguments must be an object with op: brief | route | measure');
-  }
-  const { op, stats, events, metrics } = rawArgs;
-  const payload = op === 'brief' ? 'stats' : op === 'route' ? 'events' : op === 'measure' ? 'metrics' : null;
-  if (!payload) throw new TypeError('unsupported op (expected brief | route | measure)');
-  if (Object.keys(rawArgs).some(key => key !== 'op' && key !== payload)) {
-    throw new TypeError('provide only the payload matching op');
-  }
-  if (op === 'brief') {
-    if (stats === undefined) {
-      throw new TypeError('op="brief" requires stats object');
-    }
-    return buildBriefFromStats(stats);
-  }
-  if (op === 'route') {
-    if (events === undefined) {
-      throw new TypeError('op="route" requires events array');
-    }
-    return routeAdvice(events);
-  }
-  if (op === 'measure') {
-    if (!metrics || typeof metrics !== 'object' || Array.isArray(metrics)) {
-      throw new TypeError('op="measure" requires metrics object');
-    }
-    validateStep4Config(cfg);
-    const fields = STEP4_TOOL_DECLS[0].parameters.properties.metrics.properties;
-    if (Object.keys(metrics).some(key => !Object.hasOwn(fields, key))) {
-      throw new TypeError('unsupported metrics field');
-    }
-    if (metrics.policy !== undefined && !['either', 'both'].includes(metrics.policy)) {
-      throw new TypeError('invalid observation policy');
-    }
-    return evaluateMeasure({
-      ...metrics,
-      policy: cfg.policy === 'both' ? 'both' : metrics.policy,
-      minCalls: raiseThreshold(cfg.minCalls, metrics.minCalls),
-      minHours: raiseThreshold(cfg.minHours, metrics.minHours),
-      minFloor: raiseThreshold(cfg.minFloor, metrics.minFloor),
-    }, { requireScope: cfg.requireScope });
-  }
-}
-
 export class Step4World {
   id = 'step4';
 
@@ -202,7 +129,7 @@ export class Step4World {
     return [
       {
         ...STEP4_TOOL_DECLS[0],
-        handler: async (args) => JSON.stringify(dispatchAdvise(args, this.cfg)),
+        handler: async (args) => JSON.stringify(reviewStep4(args, this.cfg)),
       },
     ];
   }
@@ -274,6 +201,8 @@ export {
   CATEGORY_CODES,
   DEFAULT_MIN_FLOOR,
   ROUTE_ADVICE,
+  STEP4_DEFAULTS,
+  validateStep4Config,
   buildBriefFromStats,
   classifyReceipt,
   evaluateMeasure,
