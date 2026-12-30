@@ -26,7 +26,7 @@ test('manifest, single step4_advise schema, and describe.json match STEP4.descri
   const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
   assert.equal(pkg.name, 'cortico-world-step4-advisory');
   assert.equal(pkg.type, 'module');
-  assert.equal(pkg.version, '4.0.0');
+  assert.equal(pkg.version, '4.1.0');
   assert.equal(pkg.license, '(AGPL-3.0-only OR LicenseRef-rtmhjx-Commercial)');
   assert.equal(pkg.author, 'Coopanion Self Evolution');
   assert.equal(pkg.cortico.kind, 'world');

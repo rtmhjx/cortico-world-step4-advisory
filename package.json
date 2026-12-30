@@ -1,9 +1,9 @@
 {
   "name": "cortico-world-step4-advisory",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "type": "module",
   "author": "Coopanion Self Evolution",
-  "description": "Step 4 for Cortico API 6. One offline tool for signal summaries, receipt classification and scoped change review.",
+  "description": "Read-only Step 4 review for Cortico API 6. Use one World tool or the same synchronous, host-independent function.",
   "license": "(AGPL-3.0-only OR LicenseRef-rtmhjx-Commercial)",
   "keywords": [
     "cortico-world",
@@ -17,12 +17,18 @@
     "node": ">=22"
   },
   "main": "./src/index.mjs",
-  "exports": "./src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./review": {
+      "types": "./src/review.d.mts",
+      "default": "./src/review.mjs"
+    }
+  },
   "cortico": {
     "kind": "world",
     "api": 6,
     "displayName": "Step 4 Advisory",
-    "tags": [],
+    "tags": ["diagnostics"],
     "describe": "describe.json"
   },
   "scripts": {

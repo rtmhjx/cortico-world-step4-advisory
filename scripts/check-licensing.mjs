@@ -28,7 +28,7 @@ function checkArchive(dir, pkg) {
   const [pack] = JSON.parse(out);
   assert.equal(pack.name, pkg.name);
   assert.equal(pack.version, pkg.version);
-  for (const file of [...files, 'README.md']) {
+  for (const file of [...files, 'README.md', ...files.slice(1).map(f => f.replace('LICENSES/', 'LICENSES/step45/'))]) {
     const entry = pack.files.find(item => item.path === file);
     assert.ok(entry?.size > 0, pkg.name + ' does not ship ' + file);
   }

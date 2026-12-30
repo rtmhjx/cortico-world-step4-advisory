@@ -236,3 +236,34 @@ test('startup records one internal event with no delivery to the model', async (
   assert.equal(events[0].flags.deliver, false);
   await world.stop();
 });
+
+test('public synchronous review and the API 6 World agree without mutating inputs', async () => {
+  const { reviewStep4 } = await import('cortico-world-step4-advisory/review');
+  const api = await import('cortico-world-step4-advisory');
+  assert.equal(api.reviewStep4, reviewStep4);
+  const stats = {
+    summary: { totalCalls: 8, realFailedCalls: 1 },
+    repairLoop: { callsInLoops: 4 },
+    waste: { duplicateCalls: 2, emptyTail0bCount: 0 },
+  };
+  const events = [{ tool: 'coodock_use', receipt: { state: 'queued_for_phone' } }];
+  const metrics = { ...scoped, minFloor: 1, minCalls: 1, minHours: 1, policy: 'either' };
+  assert.deepEqual(Object.keys(metrics).sort(),
+    Object.keys(api.STEP4_TOOL_DECLS[0].parameters.properties.metrics.properties).sort());
+  for (const cfg of [{}, { requireScope: true, policy: 'both', minFloor: 40 }]) {
+    const tool = advise(cfg);
+    for (const args of [
+      { op: 'brief', stats }, { op: 'route', events },
+      { op: 'measure', metrics }, { op: 'measure', metrics: sample },
+    ]) {
+      const before = structuredClone({ args, cfg });
+      const direct = reviewStep4(args, cfg);
+      assert.deepEqual(direct, await tool(args));
+      assert.deepEqual({ args, cfg }, before);
+    }
+  }
+  assert.throws(() => reviewStep4({ op: 'measure', metrics: sample }, { requireScope: 1 }), TypeError);
+  assert.throws(() => reviewStep4({ op: 'route', events, stats }), TypeError);
+  assert.throws(() => reviewStep4({ op: 'ablate' }), TypeError);
+  assert.throws(() => reviewStep4({ op: 'replay' }), TypeError);
+});
